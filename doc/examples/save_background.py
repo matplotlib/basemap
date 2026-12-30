@@ -20,18 +20,17 @@ map.drawcoastlines()
 map.drawmapboundary(fill_color='aqua')
 map.fillcontinents(color='coral',lake_color='aqua')
 fig1.canvas.draw()
-background = fig1.canvas.copy_from_bbox(fig1.bbox)
+background = fig1.canvas.buffer_rgba()
 # save figure 1.
 fig1.savefig('figure1.png', dpi=100)
 
 # generate the second figure, re-using the background
 # from figure 1.
-fig2 = plt.figure(2,frameon=False,**figprops)
-# make sure frame is off, or everything in existing background
-# will be obliterated.
+fig2 = plt.figure(2,**figprops)
+# savefig redraws the canvas, so keep the background as a figure artist
+# underneath the transparent axes.
+fig2.figimage(background, zorder=-1)
 ax2 = fig2.add_subplot(111,frameon=False)
-# restore previous background.
-fig2.canvas.restore_region(background)
 # draw parallels and meridians on existing background.
 map.drawparallels(range(-90,90,30))
 map.drawmeridians(range(-180,180,60))
